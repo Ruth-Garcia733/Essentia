@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Essentia · Mi Pilates</title>
+<style>
+  :root{
+    --bg:#f6f2e8;
+    --bg-alt:#efe7d6;
+    --card:#fffdf8;
+    --card-2:#f0ead9;
+    --border:rgba(60,50,25,.10);
+    --text:#2e2c22;
+    --text-dim:#7d7563;
+    --accent:#4f7a5c;
+    --accent-dark:#365d43;
+    --accent-soft:rgba(79,122,92,.13);
+    --gold:#a98a4b;
+    --water:#4f8f82;
+    --clay:#b5654f;
+    --warn:#b5654f;
+    --radius:16px;
+    --shadow:0 2px 14px rgba(60,50,25,.06);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(circle at 15% -10%, #eef2e6 0%, transparent 45%),
+      var(--bg);
+    color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+    line-height:1.5;
+    min-height:100vh;
+  }
+  h1,h2,h3{
+    font-family:Georgia,'Times New Roman',serif;
+    font-weight:600;
+    letter-spacing:.2px;
+    margin:0 0 .4em 0;
+    color:var(--accent-dark);
+  }
+  .app{max-width:1080px;margin:0 auto;padding:0 20px 60px;}
+
+  header.top{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:24px 0 16px;
+    border-bottom:1px solid var(--border);
+    flex-wrap:wrap;gap:14px;
+    position:sticky;top:0;background:var(--bg);z-index:20;
+  }
+  .brand{display:flex;align-items:center;gap:14px;}
+  .brand .mark{
+    width:46px;height:46px;border-radius:50%;
+    background:conic-gradient(from 90deg, var(--accent), var(--water), var(--gold), var(--accent));
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 0 18px rgba(79,122,92,.25);
+  }
+  .brand .mark span{
+    width:30px;height:30px;border-radius:50%;background:var(--bg);
+    display:flex;align-items:center;justify-content:center;font-size:16px;
+  }
+  .brand h1{font-size:25px;margin:0;}
+  .brand p{margin:0;color:var(--text-dim);font-size:12.5px;}
+  .headright{display:flex;align-items:center;gap:16px;}
+  .today{text-align:right;color:var(--text-dim);font-size:12.5px;}
+  .today strong{display:block;color:var(--text);font-size:14.5px;font-family:Georgia,serif;}
+  button.cta{
+    background:linear-gradient(135deg,var(--accent),var(--accent-dark));
+    color:#fbf9f2;font-weight:700;border:none;
+    padding:12px 20px;border-radius:12px;cursor:pointer;font-size:14px;
+    box-shadow:0 4px 14px rgba(79,122,92,.28);
+    transition:transform .15s ease;
+    white-space:nowrap;
+  }
+  button.cta:hover{transform:translateY(-1px);}
+
+  nav.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0 24px;}
+  nav.tabs button{
+    background:var(--card);border:1px solid var(--border);color:var(--text-dim);
+    padding:9px 18px;border-radius:999px;font-size:13.5px;cursor:pointer;transition:all .2s ease;
+  }
+  nav.tabs button:hover{color:var(--accent-dark);border-color:var(--accent);}
+  nav.tabs button.active{background:var(--accent-soft);color:var(--accent-dark);border-color:var(--accent);font-weight:600;}
+
+  section.view{display:none;animation:fade .3s ease;}
+  section.view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+  .grid{display:grid;gap:16px;}
+  .grid.cols-4{grid-template-columns:repeat(4,1fr);}
+  .grid.cols-3{grid-template-columns:repeat(3,1fr);}
+  .grid.cols-2{grid-template-columns:repeat(2,1fr);}
+  @media (max-width:820px){.grid.cols-4{grid-template-columns:repeat(2,1fr);}.grid.cols-3{grid-template-columns:repeat(2,1fr);}.grid.cols-2{grid-template-columns:1fr;}}
+  @media (max-width:520px){.grid.cols-4{grid-template-columns:1fr;}}
+
+  .card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;box-shadow:var(--shadow);}
+  .card h3{font-size:13px;color:var(--text-dim);text-transform:uppercase;letter-spacing:1px;font-family:-apple-system,sans-serif;font-weight:700;}
+  .stat-num{font-size:29px;font-family:Georgia,serif;color:var(--accent-dark);margin-top:2px;}
+  .stat-sub{font-size:12px;color:var(--text-dim);margin-top:4px;}
+
+  .section-title{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;}
+  .section-title h2{font-size:21px;}
+  .section-title p{color:var(--text-dim);font-size:13px;margin:0;}
+
+  button.ghost{background:transparent;border:1px solid var(--border);color:var(--text);padding:9px 16px;border-radius:10px;cursor:pointer;font-size:13px;}
+  button.ghost:hover{border-color:var(--accent);color:var(--accent-dark);}
+
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid var(--border);}
+  th{color:var(--text-dim);font-weight:700;font-size:11.5px;text-transform:uppercase;letter-spacing:.5px;}
+  tr:last-child td{border-bottom:none;}
+
+  .dot{width:9px;height:9px;border-radius:50%;display:inline-block;margin-right:6px;}
+  .zone-core{color:var(--clay);} .dot.zone-core{background:var(--clay);}
+  .zone-superior{color:var(--water);} .dot.zone-superior{background:var(--water);}
+  .zone-piernas{color:var(--gold);} .dot.zone-piernas{background:var(--gold);}
+  .zone-mixta{color:var(--accent-dark);} .dot.zone-mixta{background:var(--accent);}
+  .zone-descanso{color:var(--text-dim);} .dot.zone-descanso{background:#c9c2ab;}
+
+  .plan-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;}
+  @media (max-width:900px){.plan-grid{grid-template-columns:repeat(4,1fr);}}
+  @media (max-width:560px){.plan-grid{grid-template-columns:repeat(2,1fr);}}
+  .plan-day{background:var(--card-2);border:1px solid var(--border);border-radius:12px;padding:12px 10px;font-size:12.5px;min-height:104px;}
+  .plan-day .dname{color:var(--text-dim);font-size:11px;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;}
+  .plan-day .dzone{font-family:Georgia,serif;font-size:14.5px;margin-bottom:4px;}
+  .plan-day.rest{opacity:.55;}
+
+  .badge{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;background:var(--accent-soft);color:var(--accent-dark);margin-left:6px;}
+  .badge.warn{background:rgba(181,101,79,.15);color:var(--warn);}
+  .badge.gold{background:rgba(169,138,75,.18);color:var(--gold);}
+
+  .exlist{list-style:none;padding:0;margin:0;}
+  .exlist li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13.5px;}
+  .exlist li:last-child{border-bottom:none;}
+  .exlist label{display:flex;align-items:center;gap:8px;cursor:pointer;flex:1;}
+  .exlist input[type=checkbox]{width:16px;height:16px;accent-color:var(--accent);}
+  .exlist .exname.done{text-decoration:line-through;color:var(--text-dim);}
+
+  .rules-list{list-style:none;margin:0;padding:0;}
+  .rules-list li{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid var(--border);font-size:13.5px;}
+  .rules-list li:last-child{border-bottom:none;}
+  .rules-list li .ico{font-size:16px;}
+  .check-list li{display:flex;gap:8px;align-items:center;font-size:13.5px;padding:6px 0;}
+  .check-list input{width:15px;height:15px;accent-color:var(--accent);}
+
+  .quote{font-family:Georgia,serif;font-size:15.5px;border-left:3px solid var(--accent);padding-left:14px;margin:6px 0;font-style:italic;color:#3a4a3e;}
+
+  .factor-row{display:flex;align-items:center;gap:10px;margin:10px 0;font-size:13px;}
+  .factor-row .flabel{width:110px;color:var(--text-dim);flex-shrink:0;}
+  .factor-bar{flex:1;height:9px;border-radius:999px;background:var(--card-2);overflow:hidden;}
+  .factor-bar > div{height:100%;background:linear-gradient(90deg,var(--accent),var(--water));}
+  .factor-val{width:36px;text-align:right;color:var(--text-dim);flex-shrink:0;}
+
+  .bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding-top:10px;}
+  .bar{flex:1;background:linear-gradient(180deg,var(--accent),var(--accent-dark));border-radius:6px 6px 0 0;position:relative;min-height:3px;}
+  .bar .lbl{position:absolute;bottom:-20px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--text-dim);}
+  .bar .val{position:absolute;top:-18px;left:0;right:0;text-align:center;font-size:10.5px;color:var(--text-dim);}
+
+  .imc-result{margin-top:14px;padding:14px;border-radius:10px;background:var(--card-2);border:1px solid var(--border);}
+  .imc-result .val{font-size:24px;font-family:Georgia,serif;color:var(--accent-dark);}
+  .small{font-size:12px;color:var(--text-dim);}
+
+  .breathe-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px 10px;}
+  .breathe-circle{
+    width:100px;height:100px;border-radius:50%;
+    background:radial-gradient(circle at 35% 30%, rgba(79,122,92,.35), rgba(79,143,130,.2));
+    border:1px solid var(--border);
+    animation:breathe 8s ease-in-out infinite;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .breathe-circle span{font-size:12px;color:#2e2c22;font-weight:700;background:rgba(255,255,255,.85);padding:4px 10px;border-radius:999px;}
+  @keyframes breathe{0%{transform:scale(.75);}50%{transform:scale(1.12);}100%{transform:scale(.75);}}
+  .med-timer{font-family:Georgia,serif;font-size:22px;margin-top:10px;color:var(--accent-dark);}
+  .med-durations{display:flex;gap:8px;margin-top:12px;}
+  .med-durations button{background:var(--card-2);border:1px solid var(--border);border-radius:999px;padding:6px 14px;font-size:12.5px;cursor:pointer;}
+  .med-durations button.active{background:var(--accent-soft);border-color:var(--accent);color:var(--accent-dark);}
+
+  form.log-form{display:grid;grid-template-columns:repeat(2,1fr);gap:14px;}
+  @media (max-width:640px){form.log-form{grid-template-columns:1fr;}}
+  form.log-form .full{grid-column:1/-1;}
+  form.log-form label{display:block;font-size:12.5px;color:var(--text-dim);margin-bottom:5px;}
+  form.log-form input, form.log-form select, form.log-form textarea{
+    width:100%;background:var(--bg-alt);border:1px solid var(--border);color:var(--text);
+    padding:9px 11px;border-radius:9px;font-size:13.5px;font-family:inherit;
+  }
+  form.log-form textarea{resize:vertical;min-height:56px;}
+  form.log-form .checkline{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--text);margin-top:4px;}
+  form.log-form input[type=range]{accent-color:var(--accent);padding:0;}
+
+  .modal-backdrop{
+    display:none;position:fixed;inset:0;background:rgba(30,26,15,.45);z-index:100;
+    align-items:flex-start;justify-content:center;padding:40px 16px;overflow-y:auto;
+  }
+  .modal-backdrop.open{display:flex;}
+  .modal{background:var(--card);border-radius:18px;max-width:600px;width:100%;padding:24px;box-shadow:0 20px 60px rgba(30,26,15,.3);}
+  .modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+  .modal-head button{background:none;border:none;font-size:20px;cursor:pointer;color:var(--text-dim);}
+  .toast{
+    position:fixed;bottom:24px;left:50%;transform:translateX(-50%);
+    background:var(--accent-dark);color:#fbf9f2;padding:12px 20px;border-radius:999px;
+    font-size:13.5px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:200;
+    display:none;
+  }
+  .toast.show{display:block;animation:fade .25s ease;}
+  footer{text-align:center;color:var(--text-dim);font-size:12px;padding:30px 0 10px;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark"><span>🌿</span></div>
+      <div>
+        <h1>Essentia</h1>
+        <p>Concentración · Respiración · Control · Elasticidad</p>
+      </div>
+    </div>
+    <div class="headright">
+      <div class="today"><span>Hoy es</span><strong id="todayLabel">—</strong></div>
+      <button class="cta" id="btnAbrirRegistro">＋ Registrar sesión</button>
+    </div>
+  </header>
+
+  <nav class="tabs" id="tabs">
+    <button data-view="hoy" class="active">Hoy</button>
+    <button data-view="semana">Mi semana</button>
+    <button data-view="progreso">Progreso</button>
+    <button data-view="nivel">Nivel actual</button>
+  </nav>
+
+  <!-- HOY -->
+  <section class="view active" id="view-hoy">
+    <div class="grid cols-4" style="margin-bottom:18px;">
+      <div class="card"><h3>Racha</h3><div class="stat-num" id="hRacha">0</div><div class="stat-sub">semanas cumpliendo tu meta</div></div>
+      <div class="card"><h3>Esta semana</h3><div class="stat-num" id="hSemana">0/4</div><div class="stat-sub">sesiones registradas</div></div>
+      <div class="card"><h3>Índice de progreso</h3><div class="stat-num" id="hIndice">0</div><div class="stat-sub">consistencia · nutrición · intensidad · técnica</div></div>
+      <div class="card"><h3>Nivel actual</h3><div class="stat-num" id="hNivel" style="font-size:20px;">—</div><div class="stat-sub">de 5 niveles</div></div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Estructura de tu sesión de hoy</h3>
+        <div id="estructuraHoy"></div>
+      </div>
+      <div class="card">
+        <h3>Antes de tu sesión</h3>
+        <ul class="rules-list">
+          <li><span class="ico">👕</span> Ropa cómoda y entallada: libre para moverte, visible para que tu instructor corrija tu postura.</li>
+          <li><span class="ico">🧦</span> Calcetines antiderrapantes, toalla y botella de agua.</li>
+          <li><span class="ico">🍽️</span> Evita comer en exceso antes; mantente hidratada durante y después.</li>
+          <li><span class="ico">📵</span> Sin celular durante la clase.</li>
+          <li><span class="ico">🌤️</span> Actitud positiva — disfruta la sesión.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:16px;">
+      <div class="card">
+        <h3>Tu estudio Essentia</h3>
+        <p class="quote">Un espacio amplio y luminoso, con espejos, aromas frescos y una fuente artificial de fondo. Repisas con pesas, ligas, pelotas y aros; camas reformer y tapetes para el piso.</p>
+        <p class="small">Clase individual guiada por tu instructor — tú sigues, tu instructor corrige y acompaña.</p>
+      </div>
+      <div class="card breathe-wrap" id="medCard">
+        <h3 style="align-self:flex-start;">Meditación guiada</h3>
+        <div class="breathe-circle"><span id="breatheText">Inhala</span></div>
+        <div class="med-timer" id="medTimer">02:00</div>
+        <div class="med-durations">
+          <button data-min="2" class="active">2 min</button>
+          <button data-min="5">5 min</button>
+          <button data-min="10">10 min</button>
+        </div>
+        <button class="ghost" id="btnMedToggle" style="margin-top:12px;">Iniciar</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MI SEMANA -->
+  <section class="view" id="view-semana">
+    <div class="section-title">
+      <h2>Mi plan semanal</h2>
+      <p>Essentia lo arma por ti, equilibrando core, tren superior y piernas</p>
+    </div>
+    <div class="card" style="margin-bottom:16px;">
+      <button class="cta" id="btnGenerarPlan">Generar nuevo plan semanal</button>
+      <span class="small" style="margin-left:12px;">Se reparte para no repetir la misma zona en sesiones seguidas.</span>
+    </div>
+    <div class="plan-grid" id="planGridFull"></div>
+
+    <div class="section-title" style="margin-top:26px;">
+      <h2>Plan alimenticio de la semana</h2>
+      <p>Sugerencias generales alineadas a lo que trabajas cada día</p>
+    </div>
+    <div class="card" style="overflow-x:auto;">
+      <table id="mealTable">
+        <thead><tr><th>Día</th><th>Zona</th><th>Desayuno</th><th>Comida</th><th>Cena</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <p class="small" style="margin-top:10px;">Sugerencias generales de bienestar — no sustituyen un plan nutricional personalizado.</p>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3>Esto lo hace Essentia sola, sin que se lo pidas</h3>
+      <ul class="rules-list">
+        <li><span class="ico">📅</span> Arma tu plan semanal equilibrado por zona del cuerpo.</li>
+        <li><span class="ico">🥗</span> Sugiere un plan alimenticio acorde a tu entrenamiento.</li>
+        <li><span class="ico">🧘</span> Prepara rutinas de trabajo por zona del cuerpo.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- PROGRESO -->
+  <section class="view" id="view-progreso">
+    <div class="section-title">
+      <h2>Progreso</h2>
+      <p>Tu índice de avance y el tiempo estimado para notar resultados</p>
+    </div>
+
+    <div class="grid cols-2" style="margin-bottom:16px;">
+      <div class="card">
+        <h3>Índice de progreso</h3>
+        <div class="stat-num" id="prIndice" style="font-size:40px;">0</div>
+        <div class="factor-row"><div class="flabel">Consistencia</div><div class="factor-bar"><div id="fbConsistencia"></div></div><div class="factor-val" id="fvConsistencia">0</div></div>
+        <div class="factor-row"><div class="flabel">Nutrición</div><div class="factor-bar"><div id="fbNutricion"></div></div><div class="factor-val" id="fvNutricion">0</div></div>
+        <div class="factor-row"><div class="flabel">Intensidad</div><div class="factor-bar"><div id="fbIntensidad"></div></div><div class="factor-val" id="fvIntensidad">0</div></div>
+        <div class="factor-row"><div class="flabel">Técnica</div><div class="factor-bar"><div id="fbTecnica"></div></div><div class="factor-val" id="fvTecnica">0</div></div>
+      </div>
+      <div class="card">
+        <h3>Tiempo estimado para tonificar</h3>
+        <div class="stat-num" id="prTiempo">—</div>
+        <p class="small">Estimación orientativa según tus horas entrenadas y el tipo de ejercicios que dominas — no es un resultado garantizado.</p>
+        <p class="small" style="margin-top:10px;">Sugerencia nutricional: <span id="prNutriSugerencia">—</span></p>
+      </div>
+    </div>
+
+    <div class="grid cols-4" style="margin-bottom:16px;">
+      <div class="card"><h3>Racha</h3><div class="stat-num" id="pRacha">0</div></div>
+      <div class="card"><h3>Sesiones/semana</h3><div class="stat-num" id="pSemana">0</div></div>
+      <div class="card"><h3>Horas totales</h3><div class="stat-num" id="pHoras">0</div></div>
+      <div class="card"><h3>Sesiones registradas</h3><div class="stat-num" id="pSesiones">0</div></div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card">
+        <h3>Horas por día — esta semana</h3>
+        <div class="bars" id="barsWeek"></div>
+      </div>
+      <div class="card">
+        <h3>Rutinas difíciles para recordar</h3>
+        <p class="small">Sesiones donde marcaste que activaste fuerte el core.</p>
+        <ul class="exlist" id="recuerdosList"></ul>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:16px;">
+      <h3>Historial de sesiones</h3>
+      <div style="overflow-x:auto;">
+        <table id="historialTabla">
+          <thead><tr><th>Fecha</th><th>Zona</th><th>Duración</th><th>Lugar</th><th>Técnica</th><th>Nota</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="grid cols-2" style="margin-top:16px;">
+      <div class="card">
+        <h3>Calorías quemadas estimadas</h3>
+        <form class="log-form" id="calForm">
+          <div><label>Duración (min)</label><input type="number" id="calDuracion" value="60" min="1"></div>
+          <div><label>Lugar</label><select id="calLugar"><option value="mat">Mat</option><option value="reformer">Reformer</option></select></div>
+          <div class="full"><label>Tu peso (kg) — opcional</label><input type="number" id="calPeso" placeholder="ej. 60"></div>
+        </form>
+        <button class="ghost" id="btnCalcular" style="margin-top:8px;">Calcular</button>
+        <div class="imc-result" id="calResult" style="display:none;"><div class="val" id="calVal">—</div><div class="small">kcal estimadas para esta sesión</div></div>
+      </div>
+      <div class="card">
+        <h3>Índice de masa corporal (IMC)</h3>
+        <form class="log-form" id="imcForm">
+          <div><label>Peso (kg)</label><input type="number" id="imcPeso" placeholder="ej. 60"></div>
+          <div><label>Altura (cm)</label><input type="number" id="imcAltura" placeholder="ej. 165"></div>
+        </form>
+        <button class="ghost" id="btnImc" style="margin-top:8px;">Calcular IMC</button>
+        <div class="imc-result" id="imcResult" style="display:none;">
+          <div class="val" id="imcVal">—</div><div class="small" id="imcCat">—</div>
+          <div class="small" style="margin-top:6px;">Referencia general (OMS), no es un diagnóstico médico.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NIVEL ACTUAL -->
+  <section class="view" id="view-nivel">
+    <div class="section-title">
+      <h2>Nivel actual</h2>
+      <p>Principiante · Básico · Intermedio · Avanzado · Experto</p>
+    </div>
+
+    <div class="grid cols-2" style="margin-bottom:16px;">
+      <div class="card">
+        <h3>Tu nivel de habilidad</h3>
+        <div class="stat-num" id="nivelLabel" style="font-size:30px;">—</div>
+        <div class="factor-bar" style="margin-top:10px;"><div id="nivelProgressBar"></div></div>
+        <p class="small" style="margin-top:8px;">Calculado con fuerza, equilibrio, movilidad, dificultad y precisión.</p>
+        <div class="factor-row"><div class="flabel">Fuerza</div><div class="factor-bar"><div id="fbFuerza"></div></div><div class="factor-val" id="fvFuerza">0</div></div>
+        <div class="factor-row"><div class="flabel">Equilibrio</div><div class="factor-bar"><div id="fbEquilibrio"></div></div><div class="factor-val" id="fvEquilibrio">0</div></div>
+        <div class="factor-row"><div class="flabel">Movilidad</div><div class="factor-bar"><div id="fbMovilidad"></div></div><div class="factor-val" id="fvMovilidad">0</div></div>
+        <div class="factor-row"><div class="flabel">Dificultad</div><div class="factor-bar"><div id="fbDificultad"></div></div><div class="factor-val" id="fvDificultad">0</div></div>
+        <div class="factor-row"><div class="flabel">Precisión</div><div class="factor-bar"><div id="fbPrecision"></div></div><div class="factor-val" id="fvPrecision">0</div></div>
+      </div>
+      <div class="card">
+        <h3>Control y técnica</h3>
+        <p class="small">Promedio autoevaluado en tus últimas sesiones: alineación, estabilidad, control, respiración y fluidez.</p>
+        <div class="stat-num" id="tecnicaProm" style="font-size:34px;">—</div>
+        <h3 style="margin-top:18px;">El camino del experto</h3>
+        <p class="quote">Ve al cuerpo como un sistema integral, domina los principios del método, observa los detalles, adapta los ejercicios y desarrolla conciencia corporal.</p>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:16px;">
+      <h3>Principios del método</h3>
+      <div class="grid cols-3">
+        <ul class="rules-list">
+          <li><span class="ico">🌬️</span> <b>Respiración</b> profunda y controlada.</li>
+          <li><span class="ico">🎯</span> <b>Concentración</b>: cada movimiento con intención.</li>
+          <li><span class="ico">🧭</span> <b>Control</b>: sin impulsos ni movimientos bruscos.</li>
+        </ul>
+        <ul class="rules-list">
+          <li><span class="ico">📐</span> <b>Precisión</b> en la técnica.</li>
+          <li><span class="ico">🌊</span> <b>Fluidez</b>: movimientos enlazados de forma continua.</li>
+          <li><span class="ico">🔆</span> <b>Centro</b> (powerhouse): ahí se genera toda la fuerza.</li>
+        </ul>
+        <ul class="rules-list">
+          <li><span class="ico">🧍</span> Postura neutra; nunca contener la respiración.</li>
+          <li><span class="ico">⚠️</span> Evita dolor agudo; escucha tu cuerpo y descansa si lo necesitas.</li>
+          <li><span class="ico">📈</span> Constancia y progreso gradual en dificultad.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h2>Catálogo de rutinas por zona</h2>
+      <p>Marca lo que ya dominas — <span class="badge warn" style="margin-left:0;">Coord. Izq/Der</span> es lo que más te cuesta</p>
+    </div>
+    <div class="grid cols-3" id="rutinasGrid"></div>
+  </section>
+
+  <footer>Essentia · tu espacio personal de Pilates · datos guardados solo en este navegador</footer>
+</div>
+
+<!-- MODAL REGISTRAR SESION -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-head">
+      <h2 style="margin:0;">Registrar sesión</h2>
+      <button id="btnCerrarModal">✕</button>
+    </div>
+    <form class="log-form" id="sessionForm">
+      <div><label>Fecha</label><input type="date" id="fFecha" required></div>
+      <div><label>Duración (min)</label><input type="number" id="fDuracion" value="60" min="1" required></div>
+      <div>
+        <label>Zona trabajada</label>
+        <select id="fZona">
+          <option value="core">Core</option>
+          <option value="superior">Tren superior</option>
+          <option value="piernas">Piernas</option>
+          <option value="mixta">Mixta</option>
+        </select>
+      </div>
+      <div><label>Lugar</label><select id="fLugar"><option value="mat">Mat</option><option value="reformer">Reformer</option></select></div>
+      <div class="full">
+        <label>Técnica de hoy (alineación, estabilidad, control, respiración, fluidez): <span id="fTecnicaVal">3</span>/5</label>
+        <input type="range" id="fTecnica" min="1" max="5" value="3">
+      </div>
+      <div class="checkline"><input type="checkbox" id="fNutricion"> Cumplí mis objetivos nutricionales hoy</div>
+      <div class="checkline"><input type="checkbox" id="fCoord"> Me costó coordinar izquierda/derecha</div>
+      <div class="full checkline"><input type="checkbox" id="fCore"> Rutina difícil que activó fuerte el core (quiero recordarla)</div>
+      <div class="full"><label>Nota</label><textarea id="fNota" placeholder="¿Cómo te sentiste, qué trabajaste hoy?"></textarea></div>
+      <div class="full"><button class="cta" type="submit">Guardar sesión</button></div>
+    </form>
+  </div>
+</div>
+<div class="toast" id="toast">Sesión registrada. Tablero y racha actualizados.</div>
+
+<script>
+(function(){
+  "use strict";
+  const STORAGE_KEY = "essentiaData_v1";
+  const DAYS = ["Lunes","Martes","Miércoles","Jueves","Viernes","Sábado","Domingo"];
+  const ZONE_LABEL = {core:"Core", superior:"Tren superior", piernas:"Piernas", mixta:"Mixta", descanso:"Descanso"};
+  const ZONE_TIME = ["07:00","12:00","18:00","19:30"];
+  const NIVELES = ["Principiante","Básico","Intermedio","Avanzado","Experto"];
+
+  const EXERCISES = {
+    core: [
+      {id:"c1", name:"El Cien (Hundred)", level:"Principiante", coord:false},
+      {id:"c2", name:"Roll Up", level:"Intermedio", coord:false},
+      {id:"c3", name:"Criss Cross", level:"Intermedio", coord:true},
+      {id:"c4", name:"Teaser", level:"Avanzado", coord:true},
+      {id:"c5", name:"Plancha con giro de cadera", level:"Avanzado", coord:true}
+    ],
+    superior: [
+      {id:"s1", name:"Círculos de brazos con pesas ligeras", level:"Principiante", coord:false},
+      {id:"s2", name:"Swan (extensión de espalda)", level:"Intermedio", coord:false},
+      {id:"s3", name:"Push up estilo Pilates", level:"Intermedio", coord:false},
+      {id:"s4", name:"Tríceps press en reformer", level:"Avanzado", coord:false}
+    ],
+    piernas: [
+      {id:"p1", name:"Leg Circles", level:"Principiante", coord:false},
+      {id:"p2", name:"Footwork en reformer", level:"Intermedio", coord:false},
+      {id:"p3", name:"Single Leg Stretch cruzado", level:"Intermedio", coord:true},
+      {id:"p4", name:"Elevaciones laterales de pierna", level:"Avanzado", coord:false}
+    ]
+  };
+
+  const MEALS = {
+    core:   {desayuno:"Avena con claras de huevo y fruta", comida:"Pechuga de pollo, quinoa y vegetales verdes", cena:"Salmón al horno con espárragos"},
+    superior:{desayuno:"Yogur griego con nueces y miel", comida:"Atún, arroz integral y ensalada", cena:"Pavo con batata asada"},
+    piernas:{desayuno:"Licuado de proteína con plátano y avena", comida:"Res magra, camote y brócoli", cena:"Pollo o tofu con vegetales al vapor"},
+    mixta:  {desayuno:"Huevos revueltos con aguacate y pan integral", comida:"Pescado blanco, arroz y ensalada mixta", cena:"Sopa de lentejas con vegetales"},
+    descanso:{desayuno:"Fruta con yogur natural", comida:"Ensalada completa con garbanzos", cena:"Crema de vegetales ligera"}
+  };
+
+  function todayISO(d){ d = d || new Date(); return d.toISOString().slice(0,10); }
+  function fmtDateEs(iso){ const d = new Date(iso+"T00:00:00"); return d.toLocaleDateString("es-ES", {weekday:"long", day:"numeric", month:"long"}); }
+  function lastMonday(){
+    const base = new Date();
+    const dow = base.getDay();
+    const offset = dow === 1 ? 7 : (dow === 0 ? 6 : dow - 1);
+    base.setDate(base.getDate() - offset);
+    return todayISO(base);
+  }
+  function startOfWeek(offsetWeeks){
+    const d = new Date();
+    const dow = d.getDay();
+    const back = dow === 0 ? 6 : dow - 1;
+    d.setDate(d.getDate() - back - (offsetWeeks||0)*7);
+    d.setHours(0,0,0,0);
+    return d;
+  }
+  function clamp(n,min,max){ return Math.max(min, Math.min(max, n)); }
+
+  function loadData(){
+    let raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){ try { return JSON.parse(raw); } catch(e){} }
+    const seed = {
+      profile:{pesoKg:null, alturaCm:null},
+      sessions:[
+        {id:"seed1", date:lastMonday(), duration:60, zone:"mixta", lugar:"mat", tecnica:3, nutricion:true, coord:false, core:true, nota:"Sesión guiada, buen enfoque en respiración."}
+      ],
+      mastered:[],
+      plan:null
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+    return seed;
+  }
+  function saveData(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  let state = loadData();
+
+  // ---------- PLAN SEMANAL ----------
+  function generatePlan(){
+    const trainingDays = ["Lunes","Miércoles","Viernes","Sábado"];
+    const zones = ["core","piernas","superior","mixta"];
+    const offset = Math.floor(Math.random()*zones.length);
+    const lugares = ["mat","reformer"];
+    const plan = DAYS.map((day)=>{
+      if(!trainingDays.includes(day)) return {day, zone:"descanso"};
+      const tIdx = trainingDays.indexOf(day);
+      return { day, zone: zones[(tIdx+offset)%zones.length], time: ZONE_TIME[tIdx % ZONE_TIME.length], lugar: lugares[tIdx%2] };
+    });
+    state.plan = plan;
+    saveData();
+    renderAll();
+  }
+
+  function renderPlanGrid(){
+    if(!state.plan) generatePlan();
+    const container = document.getElementById("planGridFull");
+    container.innerHTML = "";
+    state.plan.forEach(p=>{
+      const el = document.createElement("div");
+      el.className = "plan-day" + (p.zone==="descanso" ? " rest" : "");
+      el.innerHTML = `
+        <div class="dname">${p.day}</div>
+        <div class="dzone zone-${p.zone}"><span class="dot zone-${p.zone}"></span>${ZONE_LABEL[p.zone]}</div>
+        ${p.zone !== "descanso" ? `<div class="small">${p.time} hrs</div><div class="small" style="text-transform:capitalize;">${p.lugar}</div>` : `<div class="small">Descanso / recuperación</div>`}
+      `;
+      container.appendChild(el);
+    });
+  }
+
+  function renderMealTable(){
+    const tbody = document.querySelector("#mealTable tbody");
+    tbody.innerHTML = "";
+    if(!state.plan) return;
+    state.plan.forEach(p=>{
+      const meal = MEALS[p.zone];
+      const tr = document.createElement("tr");
+      tr.innerHTML = `<td>${p.day}</td><td class="zone-${p.zone}"><span class="dot zone-${p.zone}"></span>${ZONE_LABEL[p.zone]}</td><td>${meal.desayuno}</td><td>${meal.comida}</td><td>${meal.cena}</td>`;
+      tbody.appendChild(tr);
+    });
+  }
+
+  function renderEstructuraHoy(){
+    const el = document.getElementById("estructuraHoy");
+    if(!state.plan){ el.innerHTML = "<p class='small'>Genera tu plan semanal primero.</p>"; return; }
+    const todayName = DAYS[(new Date().getDay()+6)%7];
+    const p = state.plan.find(d=>d.day===todayName);
+    if(!p || p.zone === "descanso"){
+      el.innerHTML = `<p class="quote">Hoy es día de descanso y recuperación.</p>`;
+      return;
+    }
+    if(p.zone === "mixta"){
+      el.innerHTML = `
+        <ul class="rules-list">
+          <li><span class="ico">🔥</span> Calentamiento — 20 min</li>
+          <li><span class="ico">🧘</span> Abdomen — 15 min (3 ejercicios x 30 rep.)</li>
+          <li><span class="ico">🦵</span> Pierna y glúteo — 20 min (3 ejercicios x 30 rep. por pierna)</li>
+          <li><span class="ico">🌬️</span> Estiramiento — 5 min (3 respiraciones profundas)</li>
+        </ul>`;
+    } else {
+      el.innerHTML = `
+        <ul class="rules-list">
+          <li><span class="ico">🔥</span> Calentamiento — 20 min</li>
+          <li><span class="ico">🎯</span> ${ZONE_LABEL[p.zone]} — 35 min (3 ejercicios con repeticiones)</li>
+          <li><span class="ico">🌬️</span> Estiramiento — 5 min</li>
+        </ul>`;
+    }
+  }
+
+  // ---------- RUTINAS ----------
+  function renderRutinas(){
+    const grid = document.getElementById("rutinasGrid");
+    grid.innerHTML = "";
+    const titles = {core:"Core", superior:"Tren superior", piernas:"Piernas"};
+    Object.keys(EXERCISES).forEach(zoneKey=>{
+      const card = document.createElement("div");
+      card.className = "card";
+      const list = document.createElement("ul");
+      list.className = "exlist";
+      EXERCISES[zoneKey].forEach(ex=>{
+        const done = state.mastered.includes(ex.id);
+        const li = document.createElement("li");
+        li.innerHTML = `
+          <label><input type="checkbox" data-ex="${ex.id}" ${done?"checked":""}><span class="exname ${done?"done":""}">${ex.name}</span></label>
+          <span><span class="badge">${ex.level}</span>${ex.coord ? `<span class="badge warn">Coord. Izq/Der</span>` : ""}</span>
+        `;
+        list.appendChild(li);
+      });
+      card.innerHTML = `<h3>${titles[zoneKey]}</h3>`;
+      card.appendChild(list);
+      grid.appendChild(card);
+      list.querySelectorAll("input[type=checkbox]").forEach(cb=>{
+        cb.addEventListener("change", ()=>{
+          const id = cb.getAttribute("data-ex");
+          if(cb.checked){ if(!state.mastered.includes(id)) state.mastered.push(id); }
+          else { state.mastered = state.mastered.filter(x=>x!==id); }
+          saveData();
+          renderAll();
+        });
+      });
+    });
+  }
+
+  // ---------- METRICAS ----------
+  function allExercises(){ return [].concat(EXERCISES.core, EXERCISES.superior, EXERCISES.piernas); }
+  function totalHours(){ return state.sessions.reduce((s,x)=>s+(x.duration||0),0)/60; }
+  function sessionsInWeek(offset){
+    const start = startOfWeek(offset);
+    const end = new Date(start); end.setDate(end.getDate()+7);
+    return state.sessions.filter(s=>{ const d=new Date(s.date+"T00:00:00"); return d>=start && d<end; });
+  }
+  function weeklyStreak(){
+    let streak = 0, offset = 0;
+    while(sessionsInWeek(offset).length >= 4){ streak++; offset++; if(offset>52) break; }
+    return streak;
+  }
+  function avgTecnica(){
+    const recent = [...state.sessions].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,10);
+    if(!recent.length) return 3;
+    return recent.reduce((s,x)=>s+(x.tecnica||3),0)/recent.length;
+  }
+  function nutricionScore(){
+    const start = startOfWeek(1); // last 2 weeks approx
+    const recent = state.sessions.filter(s=> new Date(s.date+"T00:00:00") >= start);
+    if(!recent.length) return 50;
+    const ok = recent.filter(s=>s.nutricion).length;
+    return Math.round((ok/recent.length)*100);
+  }
+  function intensidadScore(){
+    const thisWeekMin = sessionsInWeek(0).reduce((s,x)=>s+(x.duration||0),0);
+    const consistPart = clamp((thisWeekMin/240)*70, 0, 70);
+    const avanzadoTotal = allExercises().filter(e=>e.level==="Avanzado").length;
+    const avanzadoMastered = state.mastered.filter(id=>{
+      const ex = allExercises().find(e=>e.id===id);
+      return ex && ex.level==="Avanzado";
+    }).length;
+    const advPart = avanzadoTotal ? (avanzadoMastered/avanzadoTotal)*30 : 0;
+    return Math.round(clamp(consistPart+advPart,0,100));
+  }
+  function consistenciaScore(){
+    const thisWeek = sessionsInWeek(0).length;
+    const streak = weeklyStreak();
+    return Math.round(clamp((thisWeek/4)*60 + Math.min(streak,5)*8, 0, 100));
+  }
+  function tecnicaScore(){ return Math.round(clamp(avgTecnica()*20,0,100)); }
+
+  function progressIndex(){
+    return Math.round((consistenciaScore()+nutricionScore()+intensidadScore()+tecnicaScore())/4);
+  }
+  function estimatedWeeks(){
+    const idx = progressIndex();
+    return Math.round(clamp(24 - (idx/100)*16, 4, 24));
+  }
+
+  function zoneMasteredRatio(zoneKey){
+    const total = EXERCISES[zoneKey].length;
+    const mastered = EXERCISES[zoneKey].filter(e=>state.mastered.includes(e.id)).length;
+    return total ? mastered/total : 0;
+  }
+  function skillFactors(){
+    const fuerza = Math.round(((zoneMasteredRatio("superior")+zoneMasteredRatio("piernas"))/2)*100);
+    const equilibrio = Math.round(zoneMasteredRatio("piernas")*100);
+    const movilidad = Math.round(zoneMasteredRatio("core")*100);
+    const advTotal = allExercises().filter(e=>e.level==="Avanzado").length;
+    const advMastered = state.mastered.filter(id=>{ const ex=allExercises().find(e=>e.id===id); return ex && ex.level==="Avanzado"; }).length;
+    const dificultad = advTotal ? Math.round((advMastered/advTotal)*100) : 0;
+    const precision = Math.round(clamp(avgTecnica()*20,0,100));
+    return {fuerza, equilibrio, movilidad, dificultad, precision};
+  }
+  function skillLevel(){
+    const f = skillFactors();
+    const avg = (f.fuerza+f.equilibrio+f.movilidad+f.dificultad+f.precision)/5;
+    let idx = 0;
+    if(avg>=80) idx=4; else if(avg>=60) idx=3; else if(avg>=40) idx=2; else if(avg>=20) idx=1; else idx=0;
+    return {label: NIVELES[idx], avg, idx};
+  }
+
+  function lastSession(){
+    if(!state.sessions.length) return null;
+    return [...state.sessions].sort((a,b)=>b.date.localeCompare(a.date))[0];
+  }
+
+  // ---------- RENDER ----------
+  function setBar(id, val){
+    const bar = document.getElementById("fb"+id);
+    const label = document.getElementById("fv"+id);
+    if(bar) bar.style.width = clamp(val,0,100)+"%";
+    if(label) label.textContent = Math.round(val);
+  }
+
+  function renderHoy(){
+    document.getElementById("todayLabel").textContent = new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    document.getElementById("hRacha").textContent = weeklyStreak();
+    document.getElementById("hSemana").textContent = sessionsInWeek(0).length + "/4";
+    document.getElementById("hIndice").textContent = progressIndex();
+    document.getElementById("hNivel").textContent = skillLevel().label;
+    renderEstructuraHoy();
+  }
+
+  function renderProgreso(){
+    document.getElementById("prIndice").textContent = progressIndex();
+    setBar("Consistencia", consistenciaScore());
+    setBar("Nutricion", nutricionScore());
+    setBar("Intensidad", intensidadScore());
+    setBar("Tecnica", tecnicaScore());
+    document.getElementById("prTiempo").textContent = estimatedWeeks() + " semanas";
+    const nutri = nutricionScore();
+    document.getElementById("prNutriSugerencia").textContent = nutri >= 70
+      ? "Vas muy bien, mantén el equilibrio entre proteína, hidratación y energía."
+      : "Cuida más la proteína y la hidratación en tus días de entrenamiento intenso.";
+
+    document.getElementById("pRacha").textContent = weeklyStreak();
+    document.getElementById("pSemana").textContent = sessionsInWeek(0).length;
+    document.getElementById("pHoras").textContent = totalHours().toFixed(1);
+    document.getElementById("pSesiones").textContent = state.sessions.length;
+
+    const start = startOfWeek(0);
+    const hoursPerDay = [0,0,0,0,0,0,0];
+    state.sessions.forEach(s=>{
+      const d = new Date(s.date+"T00:00:00");
+      const diff = Math.round((d-start)/86400000);
+      if(diff>=0 && diff<7) hoursPerDay[diff]+= (s.duration||0)/60;
+    });
+    const max = Math.max(1,...hoursPerDay);
+    const barsEl = document.getElementById("barsWeek");
+    barsEl.innerHTML = "";
+    DAYS.forEach((day,i)=>{
+      const h = hoursPerDay[i];
+      const pct = Math.max(3,(h/max)*100);
+      const bar = document.createElement("div");
+      bar.className = "bar";
+      bar.style.height = pct+"%";
+      bar.innerHTML = `<div class="val">${h?h.toFixed(1):""}</div><div class="lbl">${day.slice(0,3)}</div>`;
+      barsEl.appendChild(bar);
+    });
+
+    const tbody = document.querySelector("#historialTabla tbody");
+    tbody.innerHTML = "";
+    [...state.sessions].sort((a,b)=>b.date.localeCompare(a.date)).forEach(s=>{
+      const tr = document.createElement("tr");
+      tr.innerHTML = `
+        <td>${fmtDateEs(s.date)}</td>
+        <td><span class="zone-${s.zone}"><span class="dot zone-${s.zone}"></span>${ZONE_LABEL[s.zone]}</span></td>
+        <td>${s.duration} min</td>
+        <td style="text-transform:capitalize;">${s.lugar}</td>
+        <td>${s.tecnica||"—"}/5</td>
+        <td>${s.nota||""}</td>
+      `;
+      tbody.appendChild(tr);
+    });
+
+    const rec = document.getElementById("recuerdosList");
+    rec.innerHTML = "";
+    const dificiles = state.sessions.filter(s=>s.core);
+    if(!dificiles.length){
+      rec.innerHTML = `<li class="small">Aún no marcaste ninguna sesión como "rutina difícil de core".</li>`;
+    } else {
+      [...dificiles].sort((a,b)=>b.date.localeCompare(a.date)).forEach(s=>{
+        const li = document.createElement("li");
+        li.innerHTML = `<span>${fmtDateEs(s.date)} — ${s.nota||"Sin nota"}</span><span class="badge gold">Core</span>`;
+        rec.appendChild(li);
+      });
+    }
+  }
+
+  function renderNivel(){
+    const sk = skillLevel();
+    document.getElementById("nivelLabel").textContent = sk.label;
+    document.getElementById("nivelProgressBar").style.width = clamp(sk.avg,0,100)+"%";
+    const f = skillFactors();
+    setBar("Fuerza", f.fuerza);
+    setBar("Equilibrio", f.equilibrio);
+    setBar("Movilidad", f.movilidad);
+    setBar("Dificultad", f.dificultad);
+    setBar("Precision", f.precision);
+    document.getElementById("tecnicaProm").textContent = avgTecnica().toFixed(1) + "/5";
+  }
+
+  function renderAll(){
+    renderPlanGrid();
+    renderMealTable();
+    renderRutinas();
+    renderHoy();
+    renderProgreso();
+    renderNivel();
+  }
+
+  // ---------- NAV ----------
+  function switchView(name){
+    document.querySelectorAll(".view").forEach(v=>v.classList.remove("active"));
+    document.getElementById("view-"+name).classList.add("active");
+    document.querySelectorAll("nav.tabs button").forEach(b=>b.classList.toggle("active", b.getAttribute("data-view")===name));
+  }
+  document.getElementById("tabs").addEventListener("click", e=>{
+    const btn = e.target.closest("button[data-view]");
+    if(!btn) return;
+    switchView(btn.getAttribute("data-view"));
+  });
+
+  document.getElementById("btnGenerarPlan").addEventListener("click", generatePlan);
+
+  // ---------- MODAL ----------
+  const backdrop = document.getElementById("modalBackdrop");
+  document.getElementById("btnAbrirRegistro").addEventListener("click", ()=>{
+    document.getElementById("fFecha").value = todayISO();
+    backdrop.classList.add("open");
+  });
+  document.getElementById("btnCerrarModal").addEventListener("click", ()=> backdrop.classList.remove("open"));
+  backdrop.addEventListener("click", e=>{ if(e.target === backdrop) backdrop.classList.remove("open"); });
+
+  const fTecnica = document.getElementById("fTecnica");
+  fTecnica.addEventListener("input", ()=>{ document.getElementById("fTecnicaVal").textContent = fTecnica.value; });
+
+  let toastTimer = null;
+  function showToast(){
+    const t = document.getElementById("toast");
+    t.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(()=>t.classList.remove("show"), 3200);
+  }
+
+  document.getElementById("sessionForm").addEventListener("submit", e=>{
+    e.preventDefault();
+    const session = {
+      id: "s"+Date.now()+Math.floor(Math.random()*1000),
+      date: document.getElementById("fFecha").value || todayISO(),
+      duration: parseFloat(document.getElementById("fDuracion").value) || 60,
+      zone: document.getElementById("fZona").value,
+      lugar: document.getElementById("fLugar").value,
+      tecnica: parseInt(document.getElementById("fTecnica").value,10),
+      nutricion: document.getElementById("fNutricion").checked,
+      coord: document.getElementById("fCoord").checked,
+      core: document.getElementById("fCore").checked,
+      nota: document.getElementById("fNota").value.trim()
+    };
+    state.sessions.push(session);
+    saveData();
+    e.target.reset();
+    document.getElementById("fTecnicaVal").textContent = "3";
+    backdrop.classList.remove("open");
+    renderAll();
+    showToast();
+  });
+
+  // ---------- CALORIAS / IMC ----------
+  document.getElementById("btnCalcular").addEventListener("click", ()=>{
+    const dur = parseFloat(document.getElementById("calDuracion").value)||0;
+    const lugar = document.getElementById("calLugar").value;
+    const pesoInput = parseFloat(document.getElementById("calPeso").value);
+    const peso = pesoInput || state.profile.pesoKg || 60;
+    const MET = lugar==="reformer" ? 4.5 : 3.5;
+    const kcal = (MET*3.5*peso/200)*dur;
+    document.getElementById("calResult").style.display="block";
+    document.getElementById("calVal").textContent = Math.round(kcal)+" kcal";
+  });
+  document.getElementById("btnImc").addEventListener("click", ()=>{
+    const peso = parseFloat(document.getElementById("imcPeso").value);
+    const alturaCm = parseFloat(document.getElementById("imcAltura").value);
+    if(!peso || !alturaCm) return;
+    const alturaM = alturaCm/100;
+    const imc = peso/(alturaM*alturaM);
+    let cat = "Normal";
+    if(imc<18.5) cat="Bajo peso"; else if(imc<25) cat="Normal"; else if(imc<30) cat="Sobrepeso"; else cat="Obesidad";
+    document.getElementById("imcResult").style.display="block";
+    document.getElementById("imcVal").textContent = imc.toFixed(1);
+    document.getElementById("imcCat").textContent = cat;
+    state.profile.pesoKg = peso; state.profile.alturaCm = alturaCm;
+    saveData();
+  });
+
+  // ---------- MEDITACION ----------
+  let medDuration = 120, medRemaining = 120, medRunning = false, medInterval = null, breatheInterval = null;
+  function fmtTime(sec){ const m=Math.floor(sec/60), s=sec%60; return String(m).padStart(2,"0")+":"+String(s).padStart(2,"0"); }
+  document.querySelectorAll(".med-durations button").forEach(btn=>{
+    btn.addEventListener("click", ()=>{
+      if(medRunning) return;
+      document.querySelectorAll(".med-durations button").forEach(b=>b.classList.remove("active"));
+      btn.classList.add("active");
+      medDuration = parseInt(btn.getAttribute("data-min"),10)*60;
+      medRemaining = medDuration;
+      document.getElementById("medTimer").textContent = fmtTime(medRemaining);
+    });
+  });
+  const breatheText = document.getElementById("breatheText");
+  document.getElementById("btnMedToggle").addEventListener("click", ()=>{
+    const btn = document.getElementById("btnMedToggle");
+    if(!medRunning){
+      medRunning = true;
+      btn.textContent = "Detener";
+      medInterval = setInterval(()=>{
+        medRemaining--;
+        document.getElementById("medTimer").textContent = fmtTime(Math.max(medRemaining,0));
+        if(medRemaining<=0){ stopMeditation(true); }
+      },1000);
+      let inhale = true;
+      breatheInterval = setInterval(()=>{ inhale=!inhale; breatheText.textContent = inhale?"Inhala":"Exhala"; },4000);
+    } else {
+      stopMeditation(false);
+    }
+  });
+  function stopMeditation(finished){
+    medRunning = false;
+    clearInterval(medInterval); clearInterval(breatheInterval);
+    document.getElementById("btnMedToggle").textContent = "Iniciar";
+    breatheText.textContent = "Inhala";
+    medRemaining = medDuration;
+    document.getElementById("medTimer").textContent = fmtTime(medRemaining);
+    if(finished) showToast();
+  }
+
+  // ---------- INIT ----------
+  renderAll();
+})();
+</script>
+</body>
+</html>
